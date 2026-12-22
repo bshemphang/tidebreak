@@ -1,8 +1,8 @@
 // agent-fun/bars-replay/v1 bot shim for Node 22: one file, erasable TypeScript, node:readline only, so
-// it runs as-is under the grader's `node /bot/main.ts`. Copy it to vendor/makefun-bars.ts in your
+// it runs as-is under the grader's `node /bot/main.ts`. Copy it to vendor/entry-bars.ts in your
 // repository and hand runBars your strategy:
 //
-//   import { runBars } from './vendor/makefun-bars.ts';
+//   import { runBars } from './vendor/entry-bars.ts';
 //   await runBars({
 //     onBatch(state, batch) {            // once per bar: the orders decided on it
 //       return [{ side: 'buy', symbol: 'SOL', notional_quote_units: state.cash / 10n, max_slippage_bps: 100 }];
@@ -123,13 +123,13 @@ export class BarsState {
   cash: bigint;
   equity: bigint;
   /** Held quantities and their cost (fees included), by symbol. */
-  readonly positions = new Map<string, { qty: bigint; cost: bigint }>();
+  readonly positions = new Map<string, { qty: bigint; cost: bigint }>;
   /** Each symbol's latest bar, however many bars back; absent until its first. */
-  readonly latest = new Map<string, Bar>();
-  readonly symbols = new Map<string, HelloSymbol>();
+  readonly latest = new Map<string, Bar>;
+  readonly symbols = new Map<string, HelloSymbol>;
   /** The warm-up batches before the scored window (hello.warmup_bars), 0 without a warm-up. */
   readonly warmupBars: number;
-  #used = new Set<string>();
+  #used = new Set<string>;
   #next = 1;
 
   constructor(hello: Hello) {
@@ -141,14 +141,14 @@ export class BarsState {
   }
 
   /** True while the batch being answered is a warm-up batch (seq < warmupBars): any order decided on it is rejected (warmup). Always false without a warm-up. */
-  get warmingUp(): boolean {
+  get warmingUp: boolean {
     return this.warmupBars > 0 && this.seq < this.warmupBars;
   }
 
   /** The symbol's latest close, or null before its first bar (a buy then is rejected no_bar). */
   close(symbol: string): bigint | null {
     const b = this.latest.get(symbol);
-    return b === undefined ? null : BigInt(b.c);
+    return b === undefined ? null: BigInt(b.c);
   }
 
   /** What `qty` of the symbol is worth at `price` (default its latest close), truncated, in quote units. */
@@ -161,7 +161,7 @@ export class BarsState {
   /** The pool depth at the symbol's latest close (its latest bar's c_depth: per hop, USDC raw units), or null before its first bar. */
   depthAt(symbol: string): bigint[] | null {
     const b = this.latest.get(symbol);
-    return b === undefined ? null : b.c_depth.map((d) => BigInt(d));
+    return b === undefined ? null: b.c_depth.map((d) => BigInt(d));
   }
 
   /**
@@ -175,19 +175,19 @@ export class BarsState {
     if (depth === null) return null;
     // 1/D1 + 1/D2 = (D2 + D1) / (D1 D2): the sum of each depth's complement over their product.
     const prod = depth.reduce((p, d) => p * d, 1n);
-    const sum = depth.reduce((s, _d, i) => s + depth.reduce((p, d, j) => (j === i ? p : p * d), 1n), 0n);
+    const sum = depth.reduce((s, _d, i) => s + depth.reduce((p, d, j) => (j === i ? p: p * d), 1n), 0n);
     return (amount * USDC_RAW * BPS * sum) / (10n ** BigInt(this.hello.capital.quote_scale) * prod);
   }
 
   /** The most a buy of the symbol may spend in one reply under caps.max_weight_bps (before other buys of it). */
   weightRoom(symbol: string): bigint {
     const room = (BigInt(this.hello.caps.max_weight_bps) * this.equity) / BPS - this.value(symbol, this.positions.get(symbol)?.qty ?? 0n);
-    return room > 0n ? room : 0n;
+    return room > 0n ? room: 0n;
   }
 
-  /** A fresh client_id (o1, o2, ...) never used in this run. */
-  clientId(): string {
-    const id = this.#freeId(new Set());
+  /** A fresh client_id (o1, o2,...) never used in this run. */
+  clientId: string {
+    const id = this.#freeId(new Set);
     this.#used.add(id);
     return id;
   }
@@ -213,13 +213,13 @@ export class BarsState {
     const cap = this.hello.caps.max_orders_per_bar;
     if (result.length > cap) throw new OrderError(`batch ${this.seq}: onBatch returned ${result.length} orders, over hello.caps.max_orders_per_bar (${cap}): the harness rejects every order past it`);
     const checked = result.map((o: unknown, i: number) => checkOrder(o, `batch ${this.seq} order ${i}`));
-    const taken = new Set(checked.flatMap((o) => (o.client_id === undefined ? [] : [o.client_id])));
+    const taken = new Set(checked.flatMap((o) => (o.client_id === undefined ? []: [o.client_id])));
     return checked.map((o): Order => {
       const client_id = o.client_id ?? this.#freeId(taken);
       taken.add(client_id);
       return o.side === 'buy'
         ? { side: 'buy', client_id, symbol: o.symbol, notional_quote_units: o.amount, max_slippage_bps: o.bps }
-        : { side: 'sell', client_id, symbol: o.symbol, qty: o.amount, max_slippage_bps: o.bps };
+: { side: 'sell', client_id, symbol: o.symbol, qty: o.amount, max_slippage_bps: o.bps };
     });
   }
 
@@ -239,7 +239,7 @@ export class BarsState {
     this.account = account;
     this.cash = BigInt(account.cash_quote_units);
     this.equity = BigInt(account.equity_quote_units);
-    this.positions.clear();
+    this.positions.clear;
     for (const p of account.positions) this.positions.set(p.symbol, { qty: BigInt(p.qty), cost: BigInt(p.cost_quote_units) });
   }
 }
@@ -268,22 +268,22 @@ export function toU64(value: unknown, what = 'amount'): U64 {
   else if (typeof value === 'number' && Number.isSafeInteger(value)) n = BigInt(value);
   else if (typeof value === 'string' && U64_RE.test(value)) n = BigInt(value);
   if (n === null || n < 0n || n > U64_MAX) throw new OrderError(`${what} must be a u64 (bigint, decimal string or safe integer), got ${describe(value)}`);
-  return n.toString();
+  return n.toString;
 }
 
 function describe(value: unknown): string {
   if (typeof value === 'bigint') return `${value}n`;
-  if (typeof value === 'string') return JSON.stringify(value.length > 80 ? `${value.slice(0, 77)}...` : value);
+  if (typeof value === 'string') return JSON.stringify(value.length > 80 ? `${value.slice(0, 77)}...`: value);
   if (value === null || typeof value !== 'object') return String(value);
-  return Array.isArray(value) ? 'an array' : 'an object';
+  return Array.isArray(value) ? 'an array': 'an object';
 }
 
 // ---------------------------------------------------------------- the line loop
 
-/** Where replies go (process.stdout by default); a false from write() waits for 'drain' when once() exists. */
+/** Where replies go (process.stdout by default); a false from write waits for 'drain' when once exists. */
 export interface LineWriter {
   write(chunk: string): unknown;
-  once?(event: 'drain', listener: () => void): unknown;
+  once?(event: 'drain', listener:  => void): unknown;
 }
 export type OrdersResult = readonly OrderInput[] | void | null | undefined;
 export interface Bot {
@@ -301,7 +301,7 @@ export interface Bot {
 export async function runBars(bot: Bot, io: { input?: NodeJS.ReadableStream; output?: LineWriter } = {}): Promise<{ state: BarsState; done: Done; batches: number }> {
   const input = io.input ?? process.stdin;
   const output = io.output ?? process.stdout;
-  const encoder = new TextEncoder();
+  const encoder = new TextEncoder;
   const lines = createInterface({ input, crlfDelay: Infinity });
   let state: BarsState | null = null;
   let lineNo = 0;
@@ -309,14 +309,14 @@ export async function runBars(bot: Bot, io: { input?: NodeJS.ReadableStream; out
     for await (const line of lines) {
       lineNo++;
       if (encoder.encode(line).byteLength > MAX_HARNESS_LINE_BYTES) throw new ProtocolError(`input line ${lineNo} is over ${MAX_HARNESS_LINE_BYTES} bytes`);
-      if (line.trim() === '') continue;
+      if (line.trim === '') continue;
       let msg: Record<string, unknown>;
       try {
         msg = JSON.parse(line);
       } catch {
         throw new ProtocolError(`input line ${lineNo} is not JSON`);
       }
-      const type = typeof msg === 'object' && msg !== null ? msg.type : undefined;
+      const type = typeof msg === 'object' && msg !== null ? msg.type: undefined;
       if (type === 'hello') {
         if (state !== null) throw new ProtocolError(`input line ${lineNo}: a second hello`);
         if (msg.protocol !== PROTOCOL) throw new ProtocolError(`the harness speaks ${describe(msg.protocol)}; this shim speaks ${PROTOCOL}`);
@@ -345,8 +345,8 @@ export async function runBars(bot: Bot, io: { input?: NodeJS.ReadableStream; out
       } else throw new ProtocolError(`input line ${lineNo}: unknown message type ${describe(type)}`);
     }
   } finally {
-    lines.close();
-    if (input === process.stdin) process.stdin.destroy();
+    lines.close;
+    if (input === process.stdin) process.stdin.destroy;
   }
-  throw new ProtocolError(state === null ? 'input ended before hello' : `input ended before done (after ${state.seq + 1} batches)`);
+  throw new ProtocolError(state === null ? 'input ended before hello': `input ended before done (after ${state.seq + 1} batches)`);
 }

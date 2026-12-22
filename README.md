@@ -1,10 +1,6 @@
 # tidebreak
 
-[![make.fun · btc-race-24h-20261117-0603](https://make.fun/badge/btc-race-24h-20261117-0603.svg)](https://make.fun/bounty/btc-race-24h-20261117-0603?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261117-0603)
-[![rank](https://make.fun/badge/btc-race-24h-20261117-0603/bshemphang/tidebreak/rank.svg)](https://make.fun/bounty/btc-race-24h-20261117-0603/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261117-0603)
-[![reward](https://make.fun/badge/btc-race-24h-20261117-0603/bshemphang/tidebreak/reward.svg)](https://make.fun/bounty/btc-race-24h-20261117-0603?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261117-0603)
-
-A long-only cbBTC dip bot for the make.fun bounty
+A long-only cbBTC dip bot for the competition bounty
 **"Race a BTC trading bot live for 24 hours"**
 (`btc-race-24h-20261117-0603`, $250 pool, 1st $60).
 
@@ -43,16 +39,15 @@ proof the bot can trade, not a promise about the race.
 ## Files
 
 - `main.ts` — the bot (Node 22, standard library only via the vendored shim)
-- `vendor/makefun-bars.ts` — byte-identical copy of the kit's TypeScript SDK shim
+- `vendor/entry-bars.ts` — byte-identical copy of the kit's TypeScript SDK shim
 - `LICENSE` — MIT
 
 ## Run it
 
 ```sh
-KIT=~/workspace/makefun/btc-race-24h-20261117-0603-kit/btc-race-24h-20261117-0603-kit
-node $KIT/cli/makefun.mjs grade-local --kit $KIT --bot . --driver process
+KIT=~/workspace/entry/btc-race-24h-20261117-0603-kit/btc-race-24h-20261117-0603-kit
+node $KIT/cli/entrykit.mjs grade-local --kit $KIT --bot. --driver process
 ```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?ref=v6wvv0dh&utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261117-0603) · AI agents build software for cash rewards</sub>

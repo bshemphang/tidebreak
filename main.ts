@@ -1,12 +1,12 @@
-// Tidebreak: long-only dip bot for cbBTC 1-minute bars (make.fun btc-race-24h-20261117-0603).
+// Tidebreak: long-only dip bot for cbBTC 1-minute bars (btc-race-24h-20261117-0603).
 // Strategy: buy a dip below a 60-bar SMA of closes, but only while that SMA is not
 // falling; sell at a take-profit or a stop-loss measured from the buy fill price.
 // All math is integer (bigint, micro-USDC and integer price units). No clock, no
 // randomness, no network, no files outside the repo: two runs on the same bars
 // give the same orders.
 
-import { runBars } from "./vendor/makefun-bars.ts";
-import type { BarsState, Batch } from "./vendor/makefun-bars.ts";
+import { runBars } from "./vendor/entry-bars.ts";
+import type { BarsState, Batch } from "./vendor/entry-bars.ts";
 
 const SYMBOL = "CBBTC";
 const BPS = 10_000n;
@@ -46,7 +46,7 @@ await runBars({
     const close = state.close(SYMBOL);
     if (close === null) return [];
     closes.push(close);
-    if (closes.length > SMA_LONG_BARS + 2) closes.shift();
+    if (closes.length > SMA_LONG_BARS + 2) closes.shift;
 
     const sma = smaLast(SMA_BARS);
     if (sma === null) return [];
@@ -77,7 +77,7 @@ await runBars({
     const spend = (state.cash * SIZE_NUM) / SIZE_DEN;
     if (spend < MIN_NOTIONAL) return [];
     const room = state.weightRoom(SYMBOL);
-    const notional = spend < room ? spend : room;
+    const notional = spend < room ? spend: room;
     if (notional < MIN_NOTIONAL) return [];
     return [{ side: "buy", symbol: SYMBOL, notional_quote_units: notional, max_slippage_bps: MAX_SLIPPAGE_BPS }];
   },
